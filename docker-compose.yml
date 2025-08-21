@@ -1,0 +1,38 @@
+# Aqui listamos todos os nossos "pratos" (serviços/containers).
+services:
+  # 1. O serviço do Backend (nosso bolo)
+  api:
+    build:
+      context: ./storia-api # Onde está a receita (Dockerfile) dele?
+    container_name: storia-api
+    restart: unless-stopped
+    env_file:
+      - ./storia-api/.env # Puxa as variáveis de ambiente deste arquivo
+    ports:
+      # Expõe a porta 3000 do container para a porta 3000 da sua máquina.
+      - "3000:3000"
+    networks:
+      - storia-net
+
+  # 2. O serviço do Frontend (nossa cobertura)
+  client:
+    build:
+      context: ./storia-cliente # Onde está a receita (Dockerfile) dele?
+    container_name: storia-cliente
+    restart: unless-stopped
+    env_file:
+      - ./storia-cliente/.env
+    ports:
+      # Expõe a porta 80 do container para a porta 80 da sua máquina.
+      # Se a porta 80 estiver ocupada, pode usar "8080:80", por exemplo.
+      - "80:80"
+    # O frontend depende do backend para estar funcionando.
+    depends_on:
+      - api
+    networks:
+      - storia-net
+
+# Define a rede de comunicação entre os containers.
+networks:
+  storia-net:
+    driver: bridge
